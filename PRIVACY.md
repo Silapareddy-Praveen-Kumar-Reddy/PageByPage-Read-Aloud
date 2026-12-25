@@ -1,6 +1,6 @@
-# PageByPage privacy policy
+# Page by Page Reader privacy policy
 
-PageByPage does not collect, transmit or sell any data.
+Page by Page Reader does not collect, transmit or sell any data.
 
 The PDF you open, your reading position and your voice settings are stored only in your browser. Removing the extension deletes them.
 
