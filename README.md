@@ -1,4 +1,4 @@
-# PageByPage
+# Page by Page Reader
 
 Read PDF books aloud in the browser. No login and no server: your file stays on your device.
 
@@ -20,4 +20,4 @@ Open http://localhost:8000
 - Scanned PDFs need OCR first
 - Available voices depend on your device and browser
 - Audio may stop when the screen is locked
-- An internet connection is needed to load PDF.js 
+- An internet connection is needed to load PDF.js
