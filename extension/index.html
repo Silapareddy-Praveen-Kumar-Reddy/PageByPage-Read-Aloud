@@ -47,6 +47,10 @@ footer{padding-top:8px}
 #capture[hidden]{display:none}
 #captureTitle{font-weight:600;overflow-wrap:anywhere}
 #capture .row{justify-content:flex-start}
+#current{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:4px 4px 4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);width:fit-content;max-width:100%;box-sizing:border-box}
+#current[hidden]{display:none}
+#currentName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#clear{min-height:40px;min-width:40px;padding:0;border-radius:50%;flex:none}
 </style>
 </head>
 <body>
@@ -55,6 +59,7 @@ footer{padding-top:8px}
     <div><h1>PageByPage Read Aloud</h1><p class="sub">Read PDFs, articles and web pages aloud. Everything stays on this device.</p></div>
     <label class="file">Open a file<input type="file" id="file" accept=".pdf,.txt,.md,.html,.htm,application/pdf,text/plain,text/html"></label>
   </header>
+  <div id="current" hidden><span id="currentName"></span><button id="clear" aria-label="Remove this file" title="Remove this file">✕</button></div>
   <div id="capture" hidden>
     <div id="captureTitle"></div>
     <div class="row"><button id="readPage" class="primary">Read this page</button><button id="readSelection" hidden>Read selected text</button><button id="dismiss">Dismiss</button></div>

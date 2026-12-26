@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PageByPage Read Aloud",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Read PDF books aloud. Files stay on your device.",
   "action": {
     "default_title": "Open PageByPage Read Aloud"

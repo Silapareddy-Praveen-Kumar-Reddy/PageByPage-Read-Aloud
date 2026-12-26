@@ -43,6 +43,10 @@ footer{padding-top:8px}
 #settings{position:absolute;box-sizing:border-box;bottom:calc(100% + 8px);right:max(12px,calc(50% - 340px));width:min(360px,calc(100% - 24px));margin:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0004;max-height:60vh}
 #text{font-size:1.25rem;min-height:40vh}
 @media (max-width:460px){footer .row{flex-wrap:nowrap;gap:6px}footer .row button{padding:10px 12px}#play{min-width:72px}#page{width:56px;padding:8px}#total{white-space:nowrap}#settings .row{gap:8px}}
+#current{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:4px 4px 4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);width:fit-content;max-width:100%;box-sizing:border-box}
+#current[hidden]{display:none}
+#currentName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#clear{min-height:40px;min-width:40px;padding:0;border-radius:50%;flex:none}
 </style>
 </head>
 <body>
@@ -51,6 +55,7 @@ footer{padding-top:8px}
     <div><h1>PageByPage Read Aloud</h1><p class="sub">Your PDF, read aloud. The file stays on this device.</p></div>
     <label class="file">Open a PDF<input type="file" id="file" accept="application/pdf,.pdf"></label>
   </header>
+  <div id="current" hidden><span id="currentName"></span><button id="clear" aria-label="Remove this file" title="Remove this file">✕</button></div>
   <div id="status" role="status">Showing a short sample. Press Play to try the voice.</div>
   <div id="text"></div>
 </main>
@@ -244,6 +249,7 @@ async function open(file) {
     if (ticket !== load) return next.destroy();
     doc?.destroy();
     doc = next;
+    showFile(file.name);
     cache.clear();
     total = doc.numPages;
     key = "pos:" + file.name + ":" + file.size;
@@ -265,6 +271,31 @@ async function open(file) {
   }
 }
 
+function showFile(name) {
+  $("currentName").textContent = name;
+  $("currentName").title = name;
+  $("current").hidden = false;
+}
+
+async function clearBook() {
+  stop();
+  load++;
+  const old = key;
+  doc?.destroy();
+  doc = null;
+  key = "";
+  cache.clear();
+  total = 1;
+  page = 1;
+  index = 0;
+  sentences = SAMPLE.flatMap(split);
+  $("current").hidden = true;
+  if (old) { try { localStorage.removeItem(old); } catch {} }
+  try { (await database()).transaction("books", "readwrite").objectStore("books").delete("last"); } catch {}
+  render();
+  $("status").textContent = "File removed. Open another file, or press Play to hear the sample.";
+}
+
 function voices() {
   const chosen = $("voice").value || store.get("voice");
   const list = synth.getVoices();
@@ -274,6 +305,7 @@ function voices() {
 }
 
 $("file").onchange = e => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ""; };
+$("clear").onclick = clearBook;
 $("play").onclick = () => playing ? stop() : play();
 $("prev").onclick = () => goTo(page - 1);
 $("next").onclick = () => goTo(page + 1);

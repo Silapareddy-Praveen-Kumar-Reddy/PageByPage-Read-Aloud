@@ -185,6 +185,7 @@ async function openText(title, paragraphs, id) {
   load++;
   doc?.destroy();
   doc = textDoc(paragraphs);
+  showFile(title);
   cache.clear();
   total = doc.numPages;
   key = "pos:text:" + id;
@@ -222,6 +223,7 @@ async function open(file) {
     if (ticket !== load) return next.destroy();
     doc?.destroy();
     doc = next;
+    showFile(file.name);
     cache.clear();
     total = doc.numPages;
     key = "pos:" + file.name + ":" + file.size;
@@ -243,6 +245,31 @@ async function open(file) {
   }
 }
 
+function showFile(name) {
+  $("currentName").textContent = name;
+  $("currentName").title = name;
+  $("current").hidden = false;
+}
+
+async function clearBook() {
+  stop();
+  load++;
+  const old = key;
+  doc?.destroy();
+  doc = null;
+  key = "";
+  cache.clear();
+  total = 1;
+  page = 1;
+  index = 0;
+  sentences = SAMPLE.flatMap(split);
+  $("current").hidden = true;
+  if (old) { try { localStorage.removeItem(old); } catch {} }
+  try { (await database()).transaction("books", "readwrite").objectStore("books").delete("last"); } catch {}
+  render();
+  $("status").textContent = "File removed. Open another file, or press Play to hear the sample.";
+}
+
 function voices() {
   const chosen = $("voice").value || store.get("voice");
   const list = synth.getVoices();
@@ -252,6 +279,7 @@ function voices() {
 }
 
 $("file").onchange = e => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ""; };
+$("clear").onclick = clearBook;
 $("play").onclick = () => playing ? stop() : play();
 $("prev").onclick = () => goTo(page - 1);
 $("next").onclick = () => goTo(page + 1);
